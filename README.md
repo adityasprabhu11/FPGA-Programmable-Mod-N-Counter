@@ -2,7 +2,7 @@
 
 A fully synchronous, hardware-verified **Programmable Mod-N BCD Up-Counter (`00` to `N − 1`)** written in **Verilog HDL** for the **Real Digital Boolean Board** (**AMD Xilinx Spartan-7 `XC7S50CSGA324-1`**).
 
-![Hardware Verification](docs/hardware_rollover.jpg)
+![Hardware Verification](docs/hardware_rollover.jpeg)
 
 ---
 
