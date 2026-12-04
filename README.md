@@ -50,7 +50,8 @@ mod_n_top (Top-Level & 40 ns Power-On Reset)
 ## Verification
 
 ### 1. Vivado Behavioral Simulation
-The self-checking testbench (`tb/tb_mod_n_top.v`) uses event-synchronized assertions and cycle-skipping simulation accelerators to verify Power-On Reset, `N = 00` and `0xA3` fault detection, Mod-4 rollover + `LED0` flash, mid-count modulus reduction, synchronous reset, and pause hold.
+The self-checking testbench (`tb/tb_mod_n_top.v`) uses event-synchronized assertions and cycle-skipping simulation accelerators to verify Power-On Reset,
+`N = 00` and `0xA3` fault detection, Mod-4 rollover + `LED0` flash, mid-count modulus reduction, synchronous reset, and pause hold.
 
 ### 2. Hardware Validation on Spartan-7
 - **Mod-14 Rollover (`N = 14`):** Counter increments `14.00` → `14.13` at `1 Hz` and wraps to `14.00` while illuminating `LD0` for `0.5 s`.
