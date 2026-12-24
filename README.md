@@ -2,7 +2,7 @@
 
 A fully synchronous, hardware-verified **Programmable Mod-N BCD Up-Counter (`00` to `N − 1`)** written in **Verilog HDL** for the **Real Digital Boolean Board** (**AMD Xilinx Spartan-7 `XC7S50CSGA324-1`**).
 
-![Hardware Verification](docs/hardware_rollover.jpeg)
+![Hardware Verification - Mod-14 Rollover](docs/hardware_rollover.jpeg)
 
 ---
 
@@ -16,6 +16,8 @@ A fully synchronous, hardware-verified **Programmable Mod-N BCD Up-Counter (`00`
 
 ## System Architecture
 
+![RTL Block Diagram](docs/block_diagram.png)
+
 ### Module Hierarchy
 ```text
 mod_n_top (Top-Level & 40 ns Power-On Reset)
@@ -27,6 +29,9 @@ mod_n_top (Top-Level & 40 ns Power-On Reset)
 ```
 
 ### Control FSM (`mod_n_core`)
+
+![Control FSM Diagram](docs/fsm_diagram.png)
+
 - **`PAUSED` (Default on POR):** Holds current count; pressing `BTN[0]` transitions to `RUNNING` if `N` is valid.
 - **`RUNNING`:** Increments BCD count every `1 s` (`en_1hz`) and wraps to `00` with a `0.5 s` `LED0` flash when `(curr_val + 1) >= mod_val`.
 - **`INVALID_N`:** Entered asynchronously if `N == 00` or either BCD nibble `> 9`; forces `LED15 = 1`, resets count to `00`, and displays `--.00`.
@@ -58,9 +63,13 @@ The behavioral testbench (`tb/tb_mod_n_top.v`) uses simulation timer accelerator
 4. **Up-Counting & Rollover (`200–450 ns`):** Runs the counter through `00 → 01 → 02 → 03 → 00` with `LED0` rollover flash.
 5. **Reset & Pause (`450–750 ns`):** Pulses `BTN[1]` (Reset) followed by `BTN[0]` (Pause).
 
+![Vivado Behavioral Simulation Waveform](docs/simulation%20waveform.png)
+
 ### 2. Hardware Validation on Spartan-7
 - **Mod-14 Rollover (`N = 14`):** Counter increments `14.00` → `14.13` at `1 Hz` and wraps to `14.00` while illuminating `LD0` for `0.5 s`.
 - **Invalid Input Protection (`N = 00`):** Setting `SW[7:0] = 8'b0000_0000` masks the modulus digits to `--.00` and lights `LD15`.
+
+![Invalid Input Fault Protection](docs/invalid_input.jpeg)
 
 ---
 
@@ -68,16 +77,21 @@ The behavioral testbench (`tb/tb_mod_n_top.v`) uses simulation timer accelerator
 ```text
 FPGA-Programmable-Mod-N-Counter/
 ├── rtl/
-│   ├── mod_n_top.v          # Top-level integration & 4-cycle POR
-│   ├── clk_divider.v        # Single-cycle timing enable generator
-│   ├── debouncer.v          # 2-FF synchronizer + 20 ms filter + edge detector
-│   ├── mod_n_core.v         # BCD Mod-N up-counter & control FSM
-│   └── display_mux.v        # 250 Hz 7-segment multiplexing driver
+│   ├── mod_n_top.v            # Top-level integration & 4-cycle POR
+│   ├── clk_divider.v          # Single-cycle timing enable generator
+│   ├── debouncer.v            # 2-FF synchronizer + 20 ms filter + edge detector
+│   ├── mod_n_core.v           # BCD Mod-N up-counter & control FSM
+│   └── display_mux.v          # 250 Hz 7-segment multiplexing driver
 ├── tb/
-│   └── tb_mod_n_top.v       # Behavioral simulation testbench (750 ns run)
+│   └── tb_mod_n_top.v         # Behavioral simulation testbench (750 ns run)
 ├── constraints/
-│   └── ModN_Counter.xdc     # Boolean Board pin & LVCMOS33 constraints
-├── docs/                    # Block diagrams, FSM chart, waveforms, board photos
+│   └── ModN_Counter.xdc       # Boolean Board pin & LVCMOS33 constraints
+├── docs/
+│   ├── block_diagram.png      # RTL architecture block diagram
+│   ├── fsm_diagram.png        # Control FSM state transition diagram
+│   ├── hardware_rollover.jpeg # Board photo showing rollover & LED0
+│   ├── invalid_input.jpeg     # Board photo showing --.00 fault & LED15
+│   └── simulation waveform.png# Vivado behavioral simulation capture
 ├── .gitignore
 ├── LICENSE
 └── README.md
