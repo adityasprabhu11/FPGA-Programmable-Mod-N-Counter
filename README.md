@@ -2,7 +2,7 @@
 
 A fully synchronous, hardware-verified **Programmable Mod-N BCD Up-Counter (`00` to `N − 1`)** written in **Verilog HDL** for the **Real Digital Boolean Board** (**AMD Xilinx Spartan-7 `XC7S50CSGA324-1`**).
 
-![Hardware Verification - Mod-14 Rollover](docs/hardware_rollover.jpeg)
+![Real Digital Boolean Board - AMD Spartan-7](docs/spartan7_board.jpeg)
 
 ---
 
@@ -71,11 +71,13 @@ The behavioral testbench (`tb/tb_mod_n_top.v`) uses simulation timer accelerator
 
 ![Setting Modulus Input on Board](docs/set_input.jpeg)
 
+**Mod-14 Rollover (`N = 14`):** Counter increments `14.00` → `14.13` at `1 Hz` and wraps to `14.00` while illuminating `LD0` for `0.5 s`.
+
+![Hardware Verification - Mod-14 Rollover](docs/hardware_rollover.jpeg)
+
 **Invalid Input Protection (`N = 00`):** Setting `SW[7:0] = 8'b0000_0000` masks the modulus digits to `--.00` and lights `LD15`.
 
 ![Invalid Input Fault Protection](docs/invalid_input.jpeg)
-
-**Mod-14 Rollover (`N = 14`):** Counter increments `14.00` → `14.13` at `1 Hz` and wraps to `14.00` while illuminating `LD0` for `0.5 s` *(shown in the banner photo at the top of this README)*.
 
 ---
 
@@ -98,7 +100,8 @@ FPGA-Programmable-Mod-N-Counter/
 │   ├── hardware_rollover.jpeg  # Board photo showing rollover & LED0
 │   ├── invalid_input.jpeg      # Board photo showing --.00 fault & LED15
 │   ├── set_input.jpeg          # Board photo showing modulus input on switches
-│   └── simulation waveform.png # Vivado behavioral simulation capture
+│   ├── simulation waveform.png # Vivado behavioral simulation capture
+│   └── spartan7_board.jpeg     # Spartan-7 Boolean Board banner photo
 ├── .gitignore
 ├── LICENSE
 └── README.md
