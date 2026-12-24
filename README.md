@@ -24,6 +24,7 @@ mod_n_top (Top-Level & 40 ns Power-On Reset)
 ├── u_db_btn1  (debouncer)    ──► BTN[1] Synchronous Reset debounced pulse
 ├── u_core     (mod_n_core)   ──► BCD counter, control FSM, 0.5 s rollover timer
 └── u_disp_mux (display_mux)  ──► 250 Hz active-low 4-digit 7-segment driver
+```
 
 ### Control FSM (`mod_n_core`)
 - **`PAUSED` (Default on POR):** Holds current count; pressing `BTN[0]` transitions to `RUNNING` if `N` is valid.
@@ -50,8 +51,12 @@ mod_n_top (Top-Level & 40 ns Power-On Reset)
 ## Verification
 
 ### 1. Vivado Behavioral Simulation
-The self-checking testbench (`tb/tb_mod_n_top.v`) uses event-synchronized assertions and cycle-skipping simulation accelerators to verify Power-On Reset,
-`N = 00` and `0xA3` fault detection, Mod-4 rollover + `LED0` flash, mid-count modulus reduction, synchronous reset, and pause hold.
+The behavioral testbench (`tb/tb_mod_n_top.v`) uses simulation timer accelerators (`1 Hz`, `100 Hz`, and `0.5 s` rollover timer) to complete a full `750 ns` waveform sequence inside Vivado's default runtime window:
+1. **Power-On Reset (`0–40 ns`):** Waits for initial reset with `SW = 8'h04`.
+2. **Invalid Modulus Fault (`40–80 ns`):** Sets `SW = 8'h00` to assert `LED15`.
+3. **Mod-04 Start (`80–200 ns`):** Restores `SW = 8'h04` and pulses `BTN[0]` (Start).
+4. **Up-Counting & Rollover (`200–450 ns`):** Runs the counter through `00 → 01 → 02 → 03 → 00` with `LED0` rollover flash.
+5. **Reset & Pause (`450–750 ns`):** Pulses `BTN[1]` (Reset) followed by `BTN[0]` (Pause).
 
 ### 2. Hardware Validation on Spartan-7
 - **Mod-14 Rollover (`N = 14`):** Counter increments `14.00` → `14.13` at `1 Hz` and wraps to `14.00` while illuminating `LD0` for `0.5 s`.
@@ -69,7 +74,7 @@ FPGA-Programmable-Mod-N-Counter/
 │   ├── mod_n_core.v         # BCD Mod-N up-counter & control FSM
 │   └── display_mux.v        # 250 Hz 7-segment multiplexing driver
 ├── tb/
-│   └── tb_mod_n_top.v       # Self-checking behavioral testbench
+│   └── tb_mod_n_top.v       # Behavioral simulation testbench (750 ns run)
 ├── constraints/
 │   └── ModN_Counter.xdc     # Boolean Board pin & LVCMOS33 constraints
 ├── docs/                    # Block diagrams, FSM chart, waveforms, board photos
@@ -81,5 +86,5 @@ FPGA-Programmable-Mod-N-Counter/
 ## How to Run in Xilinx Vivado
 1. Create a new RTL project targeting part **`xc7s50csga324-1`**.
 2. Add all `.v` files from `rtl/` as **Design Sources**, `constraints/ModN_Counter.xdc` as **Constraints**, and `tb/tb_mod_n_top.v` as **Simulation Sources**.
-3. Run **Run Simulation → Run Behavioral Simulation** to verify `=== ALL 8 TESTS PASSED ===` in the Tcl Console.
+3. Run **Run Simulation → Run Behavioral Simulation** and press **`F`** (Zoom Fit) to inspect the `0–750 ns` waveform.
 4. Run **Generate Bitstream** and program the Boolean Board via **Hardware Manager**.
